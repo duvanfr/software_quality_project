@@ -61,9 +61,7 @@ pipeline {
             }
             post {
                 always {
-                    // TODO 4: Publica los resultados de JUnit en Jenkins
-                    // Pista: usa la instrucción junit con la ruta al XML
-                    echo "TODO: publicar resultados"
+                    junit "${REPORTS_DIR}/test_results.xml"
                 }
             }
         }
