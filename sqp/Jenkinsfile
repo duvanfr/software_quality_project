@@ -36,35 +36,41 @@ pipeline {
             }
         }
 
-        stage("2 · Preparar entorno") {
-            steps {
-                // TODO 2: Instala las dependencias de Python
-                // Pista: usa pip3 con --no-cache-dir y el archivo requirements.txt
-                // Crea también el directorio de reportes con mkdir -p
-                sh """
-                    echo "TODO: instalar dependencias"
-                """
-            }
+    stage("2 · Preparar entorno") {
+        steps {
+
+            sh """
+                echo "Instalando dependencias..."
+
+                pip3 install --no-cache-dir -r requirements.txt
+
+                mkdir -p ${REPORTS_DIR}
+            """
+        }
+    }
+
+    stage("3 · Pruebas unitarias") {
+        steps {
+
+            sh """
+                echo "Ejecutando pruebas..."
+
+                pytest tests/ \
+                --cov=src \
+                --cov-report=xml:${REPORTS_DIR}/coverage.xml \
+                --cov-report=html:${REPORTS_DIR}/htmlcov \
+                --cov-fail-under=${COVERAGE_THRESHOLD} \
+                --junitxml=${REPORTS_DIR}/test_results.xml
+            """
         }
 
-        stage("3 · Pruebas unitarias") {
-            steps {
-                // TODO 3: Ejecuta pytest con:
-                //   --cov=src
-                //   --cov-report=xml (para SonarQube)
-                //   --cov-report=html (para el dashboard)
-                //   --cov-fail-under=${COVERAGE_THRESHOLD}
-                //   --junitxml (para publicar resultados en Jenkins)
-                sh """
-                    echo "TODO: ejecutar pytest"
-                """
-            }
-            post {
-                always {
-                    junit "${REPORTS_DIR}/test_results.xml"
-                }
+        post {
+            always {
+
+                junit "${REPORTS_DIR}/test_results.xml"
             }
         }
+    }
 
         stage("4 · Análisis SonarQube") {
             steps {
@@ -76,19 +82,27 @@ pipeline {
                 //   -Dsonar.python.version=3
                 withSonarQubeEnv("SonarQube") {
                     sh """
-                        echo "TODO: ejecutar sonar-scanner"
+                        sonar-scanner \
+                        -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
+                        -Dsonar.projectName=${SONAR_PROJECT_NAME} \
+                        -Dsonar.sources=src \
+                        -Dsonar.tests=tests \
+                        -Dsonar.python.coverage.reportPaths=${REPORTS_DIR}/coverage.xml \
+                        -Dsonar.python.version=3
                     """
                 }
             }
         }
 
-        stage("5 · Quality Gate") {
-            steps {
-                // TODO 6: Espera el resultado del Quality Gate de SonarQube
-                // Pista: usa timeout y waitForQualityGate abortPipeline: true
-                echo "TODO: verificar Quality Gate"
+    stage("5 · Quality Gate") {
+        steps {
+
+            timeout(time: 5, unit: 'MINUTES') {
+
+                waitForQualityGate abortPipeline: true
             }
         }
+    }
 
         stage("6 · Resumen") {
             steps {
@@ -101,13 +115,26 @@ pipeline {
         }
     }
 
-    post {
-        // TODO 7: Completa el bloque post con:
-        //   always   — mensaje de estado del pipeline
-        //   success  — mensaje de build exitoso
-        //   failure  — mensaje de fallo con URL de SonarQube
+        post {
+
         always {
+
             echo "Pipeline finalizado: ${currentBuild.currentResult}"
+        }
+
+        success {
+
+            echo "Build completado correctamente."
+        }
+
+        failure {
+
+            echo "El pipeline fallo. Revisar SonarQube y logs."
+        }
+
+        unstable {
+
+            echo "Build inestable. Revisar cobertura o Quality Gate."
         }
     }
 }
