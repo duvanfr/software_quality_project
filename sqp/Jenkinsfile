@@ -36,41 +36,45 @@ pipeline {
             }
         }
 
-    stage("2 · Preparar entorno") {
-        steps {
+        stage("2 · Preparar entorno") {
+            steps {
 
-            sh """
-                echo "Instalando dependencias..."
+                sh """
+                    echo "Instalando dependencias..."
 
-                pip3 install --break-system-packages --no-cache-dir -r requirements.txt
+                    cd sqp
 
-                mkdir -p ${REPORTS_DIR}
-            """
-        }
-    }
+                    pip3 install --break-system-packages --no-cache-dir -r requirements.txt
 
-    stage("3 · Pruebas unitarias") {
-        steps {
-
-            sh """
-                echo "Ejecutando pruebas..."
-
-                pytest tests/ \
-                --cov=src \
-                --cov-report=xml:${REPORTS_DIR}/coverage.xml \
-                --cov-report=html:${REPORTS_DIR}/htmlcov \
-                --cov-fail-under=${COVERAGE_THRESHOLD} \
-                --junitxml=${REPORTS_DIR}/test_results.xml
-            """
-        }
-
-        post {
-            always {
-
-                junit "${REPORTS_DIR}/test_results.xml"
+                    mkdir -p ${REPORTS_DIR}
+                """
             }
         }
-    }
+
+        stage("3 · Pruebas unitarias") {
+            steps {
+
+                sh """
+                    echo "Ejecutando pruebas..."
+
+                    cd sqp
+
+                    pytest tests/ \
+                    --cov=src \
+                    --cov-report=xml:${REPORTS_DIR}/coverage.xml \
+                    --cov-report=html:${REPORTS_DIR}/htmlcov \
+                    --cov-fail-under=${COVERAGE_THRESHOLD} \
+                    --junitxml=${REPORTS_DIR}/test_results.xml
+                """
+            }
+
+            post {
+                always {
+
+                    junit "sqp/${REPORTS_DIR}/test_results.xml"
+                }
+            }
+        }
 
         stage("4 · Análisis SonarQube") {
             steps {
@@ -82,6 +86,7 @@ pipeline {
                 //   -Dsonar.python.version=3
                 withSonarQubeEnv("SonarQube") {
                     sh """
+                        sqp
                         sonar-scanner \
                         -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
                         -Dsonar.projectName=${SONAR_PROJECT_NAME} \
