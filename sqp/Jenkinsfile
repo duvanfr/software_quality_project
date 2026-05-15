@@ -86,7 +86,7 @@ pipeline {
                 //   -Dsonar.python.version=3
                 withSonarQubeEnv("SonarQube") {
                     sh """
-                        sqp
+                        cd sqp
                         sonar-scanner \
                         -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
                         -Dsonar.projectName=${SONAR_PROJECT_NAME} \
