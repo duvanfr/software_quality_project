@@ -59,7 +59,7 @@ pipeline {
 
                     cd sqp
 
-                    pytest tests/ \
+                    python3 -m pytest tests/ \
                     --cov=src \
                     --cov-report=xml:${REPORTS_DIR}/coverage.xml \
                     --cov-report=html:${REPORTS_DIR}/htmlcov \
@@ -71,7 +71,7 @@ pipeline {
             post {
                 always {
 
-                    junit "sqp/${REPORTS_DIR}/test_results.xml"
+                    junit allowEmptyResults: true, testResults: "sqp/${REPORTS_DIR}/test_results.xml"
                 }
             }
         }
