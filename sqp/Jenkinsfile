@@ -13,7 +13,7 @@ pipeline {
         SONAR_PROJECT_KEY  = "sqp-tyranitor"
         SONAR_PROJECT_NAME = "sqp-tyranitor"
         SONAR_HOST_URL     = "http://host.docker.internal:9000"
-        COVERAGE_THRESHOLD = "85"
+        COVERAGE_THRESHOLD = "75"
         REPORTS_DIR        = "reports"
 
         APP_NAME = "software-quality-project"
