@@ -126,17 +126,56 @@ class TestEstadisticasGlobales:
 #  Agregar tests para DOCUMENTAR y CORREGIR las deudas técnicas:
 #
 #  1. test_division_por_cero_promedio_estudiante:
-#     Llama calcular_promedio_estudiante("E001") sin notas.
-#     Verifica que lanza ZeroDivisionError (o que fue corregido).
+#     def test_promedio_estudiante_sin_notas(setup_datos):
+
+    response = client.get("/notas/promedio/estudiante/E001")
+
+    assert response.status_code == 400
+
+    data = response.json()
+
+    assert data["detail"] == "El estudiante no tiene notas registradas"
 #
 #  2. test_notas_de_estudiante_endpoint:
 #     GET /notas/estudiante/E001 con notas registradas.
 #
 #  3. test_promedio_estudiante_endpoint:
-#     GET /notas/promedio/estudiante/E001 con ≥1 nota.
+#     def test_promedio_estudiante_endpoint(setup_datos):
+
+    client.post("/notas/", json={
+        "codigo_estudiante": "E001",
+        "codigo_materia": "CS101",
+        "actividad": "Parcial",
+        "valor": 4.0
+    })
+
+    response = client.get("/notas/promedio/estudiante/E001")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["codigo"] == "E001"
+    assert data["promedio"] == 4.0
 #
 #  4. test_promedio_materia_endpoint:
-#     GET /notas/promedio/materia/CS101 con ≥1 nota.
+#     def test_promedio_materia_endpoint(setup_datos):
+
+    client.post("/notas/", json={
+        "codigo_estudiante": "E001",
+        "codigo_materia": "CS101",
+        "actividad": "Quiz",
+        "valor": 3.5
+    })
+
+    response = client.get("/notas/promedio/materia/CS101")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["codigo"] == "CS101"
+    assert data["promedio"] == 3.5
 #
 #  5. test_estadisticas_con_datos:
 #     Registra varios estudiantes/notas y valida el reporte global.
