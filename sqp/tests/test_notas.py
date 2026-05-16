@@ -130,7 +130,7 @@ class TestEstadisticasGlobales:
 
     response = client.get("/notas/promedio/estudiante/E001")
 
-    assert response.status_code == 400
+    assert response.status_code == 404
 
     data = response.json()
 
