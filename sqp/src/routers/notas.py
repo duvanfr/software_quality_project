@@ -15,6 +15,8 @@ from src.services.academic_service import (
 )
 
 router = APIRouter(prefix="/notas", tags=["Notas"])
+NOTA_MINIMA = 0.0
+NOTA_MAXIMA = 5.0
 
 
 @router.post("/", response_model=NotaResponse, status_code=201)
@@ -29,7 +31,7 @@ def registrar_nota(nota: NotaCreate):
         raise HTTPException(status_code=404, detail="Materia no encontrada")
 
     # [DEUDA MEDIA] Magic numbers 0.0 y 5.0 como límites
-    if not (0.0 <= nota.valor <= 5.0):
+    if not (NOTA_MINIMA <= nota.valor <= NOTA_MAXIMA):
         raise HTTPException(status_code=400,
                             detail="La nota debe estar entre 0.0 y 5.0")
 
@@ -69,8 +71,10 @@ def promedio_estudiante(codigo: str):
     if codigo not in get_estudiantes():
         raise HTTPException(status_code=404, detail="Estudiante no encontrado")
     # [DEUDA ALTA] Sin manejo de ZeroDivisionError si no hay notas
-    promedio = calcular_promedio_estudiante(codigo)
-    return {"codigo": codigo, "promedio": promedio}
+    try:
+        promedio = calcular_promedio_estudiante(codigo)
+    except ZeroDivisionError:
+        raise HTTPException(status_code=404, detail="El estudiante no tiene notas registradas")
 
 
 @router.get("/promedio/materia/{codigo}")
@@ -79,7 +83,10 @@ def promedio_materia(codigo: str):
     if codigo not in get_materias():
         raise HTTPException(status_code=404, detail="Materia no encontrada")
     # [DEUDA ALTA] Sin manejo de ZeroDivisionError si no hay notas
-    promedio = calcular_promedio_materia(codigo)
+    try:
+        promedio = calcular_promedio_materia(codigo)
+    except ZeroDivisionError:
+        raise HTTPException(status_code=404, detail="La materia no tiene notas registradas")
     return {"codigo": codigo, "promedio": promedio}
 
 
