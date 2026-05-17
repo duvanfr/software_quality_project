@@ -126,8 +126,8 @@ class TestEstadisticasGlobales:
 #  Agregar tests para DOCUMENTAR y CORREGIR las deudas técnicas:
 #
 #  1. test_division_por_cero_promedio_estudiante:
-#     def test_promedio_estudiante_sin_notas(setup_datos):
-
+def test_promedio_estudiante_sin_notas(setup_datos):
+    
     response = client.get("/notas/promedio/estudiante/E001")
 
     assert response.status_code == 404
