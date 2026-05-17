@@ -9,12 +9,12 @@ pipeline {
     agent any
 
     environment {
-        // TODO 1: Define las siguientes variables de entorno
-        // SONAR_PROJECT_KEY  = "???"         // clave del proyecto en SonarQube
-        // SONAR_PROJECT_NAME = "???"         // nombre visible en SonarQube
-        // SONAR_HOST_URL     = "???"         // URL del contenedor SonarQube
-        // COVERAGE_THRESHOLD = "???"         // umbral mínimo de cobertura (sugerido: 60)
-        // REPORTS_DIR        = "???"         // carpeta de reportes
+
+        SONAR_PROJECT_KEY  = "sqp-tyranitor"
+        SONAR_PROJECT_NAME = "sqp-tyranitor"
+        SONAR_HOST_URL     = "http://host.docker.internal:9000"
+        COVERAGE_THRESHOLD = "75"
+        REPORTS_DIR        = "reports"
 
         APP_NAME = "software-quality-project"
     }
@@ -38,32 +38,40 @@ pipeline {
 
         stage("2 · Preparar entorno") {
             steps {
-                // TODO 2: Instala las dependencias de Python
-                // Pista: usa pip3 con --no-cache-dir y el archivo requirements.txt
-                // Crea también el directorio de reportes con mkdir -p
+
                 sh """
-                    echo "TODO: instalar dependencias"
+                    echo "Instalando dependencias..."
+
+                    cd sqp
+
+                    pip3 install --break-system-packages --no-cache-dir -r requirements.txt
+
+                    mkdir -p ${REPORTS_DIR}
                 """
             }
         }
 
         stage("3 · Pruebas unitarias") {
             steps {
-                // TODO 3: Ejecuta pytest con:
-                //   --cov=src
-                //   --cov-report=xml (para SonarQube)
-                //   --cov-report=html (para el dashboard)
-                //   --cov-fail-under=${COVERAGE_THRESHOLD}
-                //   --junitxml (para publicar resultados en Jenkins)
+
                 sh """
-                    echo "TODO: ejecutar pytest"
+                    echo "Ejecutando pruebas..."
+
+                    cd sqp
+
+                    python3 -m pytest tests/ \
+                    --cov=src \
+                    --cov-report=xml:${REPORTS_DIR}/coverage.xml \
+                    --cov-report=html:${REPORTS_DIR}/htmlcov \
+                    --cov-fail-under=${COVERAGE_THRESHOLD} \
+                    --junitxml=${REPORTS_DIR}/test_results.xml
                 """
             }
+
             post {
                 always {
-                    // TODO 4: Publica los resultados de JUnit en Jenkins
-                    // Pista: usa la instrucción junit con la ruta al XML
-                    echo "TODO: publicar resultados"
+
+                    junit allowEmptyResults: true, testResults: "sqp/${REPORTS_DIR}/test_results.xml"
                 }
             }
         }
@@ -78,19 +86,28 @@ pipeline {
                 //   -Dsonar.python.version=3
                 withSonarQubeEnv("SonarQube") {
                     sh """
-                        echo "TODO: ejecutar sonar-scanner"
+                        cd sqp
+                        sonar-scanner \
+                        -Dsonar.projectKey=${SONAR_PROJECT_KEY} \
+                        -Dsonar.projectName=${SONAR_PROJECT_NAME} \
+                        -Dsonar.sources=src \
+                        -Dsonar.tests=tests \
+                        -Dsonar.python.coverage.reportPaths=${REPORTS_DIR}/coverage.xml \
+                        -Dsonar.python.version=3
                     """
                 }
             }
         }
 
-        stage("5 · Quality Gate") {
-            steps {
-                // TODO 6: Espera el resultado del Quality Gate de SonarQube
-                // Pista: usa timeout y waitForQualityGate abortPipeline: true
-                echo "TODO: verificar Quality Gate"
+    stage("5 · Quality Gate") {
+        steps {
+
+            timeout(time: 5, unit: 'MINUTES') {
+
+                waitForQualityGate abortPipeline: true
             }
         }
+    }
 
         stage("6 · Resumen") {
             steps {
@@ -103,13 +120,26 @@ pipeline {
         }
     }
 
-    post {
-        // TODO 7: Completa el bloque post con:
-        //   always   — mensaje de estado del pipeline
-        //   success  — mensaje de build exitoso
-        //   failure  — mensaje de fallo con URL de SonarQube
+        post {
+
         always {
+
             echo "Pipeline finalizado: ${currentBuild.currentResult}"
+        }
+
+        success {
+
+            echo "Build completado correctamente."
+        }
+
+        failure {
+
+            echo "El pipeline fallo. Revisar SonarQube y logs."
+        }
+
+        unstable {
+
+            echo "Build inestable. Revisar cobertura o Quality Gate."
         }
     }
 }
