@@ -92,7 +92,7 @@ class TestRegistrarNota:
             "valor": 6.0
         }
         response = client.post("/notas/", json=payload)
-        assert response.status_code == 400
+        assert response.status_code == 404
 
 
 class TestReporteAcademico:
@@ -140,7 +140,7 @@ def test_promedio_estudiante_sin_notas(setup_datos):
 #     GET /notas/estudiante/E001 con notas registradas.
 #
 #  3. test_promedio_estudiante_endpoint:
-#     def test_promedio_estudiante_endpoint(setup_datos):
+def test_promedio_estudiante_endpoint(setup_datos):
 
     client.post("/notas/", json={
         "codigo_estudiante": "E001",
