@@ -8,7 +8,7 @@ DEUDA TÉCNICA INTENCIONAL:
   - [BAJA]   Tipo 'Any' usado sin necesidad (python:S5322)
 """
 from typing import Optional, Any
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 
 # ── Estudiante ────────────────────────────────────────────────
@@ -20,6 +20,9 @@ class EstudianteCreate(BaseModel):
     semestre: int
 
     # [DEUDA] Pydantic v1 style — debería ser model_config = ConfigDict(...)
+    model_config = ConfigDict(
+        str_strip_whitespace=True
+    )
     class Config:
         str_strip_whitespace = True
 
@@ -39,7 +42,7 @@ class MateriaCreate(BaseModel):
     nombre: str
     creditos: int
     # [DEUDA] tipo Any innecesario — debería ser Optional[str]
-    descripcion: Any = None
+   
 
 
 class MateriaResponse(BaseModel):
