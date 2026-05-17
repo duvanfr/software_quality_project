@@ -52,8 +52,10 @@ def notas_de_estudiante(codigo: str):
     codigo = codigo.upper()
     if codigo not in get_estudiantes():
         raise HTTPException(status_code=404, detail="Estudiante no encontrado")
-    notas = [n for n in get_notas() if n["codigo_estudiante"] == codigo]
-    return notas
+    return [
+        n for n in get_notas()
+        if n["codigo_estudiante"] == codigo
+    ]
 
 
 @router.get("/materia/{codigo}")
@@ -61,8 +63,10 @@ def notas_de_materia(codigo: str):
     codigo = codigo.upper()
     if codigo not in get_materias():
         raise HTTPException(status_code=404, detail="Materia no encontrada")
-    notas = [n for n in get_notas() if n["codigo_materia"] == codigo]
-    return notas
+    return [
+        n for n in get_notas()
+        if n["codigo_materia"] == codigo
+    ]
 
 
 @router.get("/promedio/estudiante/{codigo}")
@@ -74,7 +78,9 @@ def promedio_estudiante(codigo: str):
     try:
         promedio = calcular_promedio_estudiante(codigo)
     except ZeroDivisionError:
-        raise HTTPException(status_code=400, detail="El estudiante no tiene notas registradas")
+        raise HTTPException(
+            status_code=400, detail="El estudiante no tiene notas registradas"
+        )
     return {"codigo": codigo, "promedio": promedio}
 
 
@@ -87,7 +93,9 @@ def promedio_materia(codigo: str):
     try:
         promedio = calcular_promedio_materia(codigo)
     except ZeroDivisionError:
-        raise HTTPException(status_code=400, detail="La materia no tiene notas registradas")
+        raise HTTPException(
+            status_code=400, detail="La materia no tiene notas registradas"
+        )
     return {"codigo": codigo, "promedio": promedio}
 
 
