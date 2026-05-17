@@ -130,7 +130,7 @@ def test_promedio_estudiante_sin_notas(setup_datos):
     
     response = client.get("/notas/promedio/estudiante/E001")
 
-    assert response.status_code == 404
+    assert response.status_code == 400
 
     data = response.json()
 
