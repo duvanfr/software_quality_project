@@ -75,6 +75,7 @@ def promedio_estudiante(codigo: str):
         promedio = calcular_promedio_estudiante(codigo)
     except ZeroDivisionError:
         raise HTTPException(status_code=404, detail="El estudiante no tiene notas registradas")
+    return {"codigo": codigo, "promedio": promedio}
 
 
 @router.get("/promedio/materia/{codigo}")
