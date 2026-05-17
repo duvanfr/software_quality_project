@@ -74,7 +74,7 @@ def promedio_estudiante(codigo: str):
     try:
         promedio = calcular_promedio_estudiante(codigo)
     except ZeroDivisionError:
-        raise HTTPException(status_code=404, detail="El estudiante no tiene notas registradas")
+        raise HTTPException(status_code=400, detail="El estudiante no tiene notas registradas")
     return {"codigo": codigo, "promedio": promedio}
 
 
@@ -87,7 +87,7 @@ def promedio_materia(codigo: str):
     try:
         promedio = calcular_promedio_materia(codigo)
     except ZeroDivisionError:
-        raise HTTPException(status_code=404, detail="La materia no tiene notas registradas")
+        raise HTTPException(status_code=400, detail="La materia no tiene notas registradas")
     return {"codigo": codigo, "promedio": promedio}
 
 
