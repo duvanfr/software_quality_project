@@ -182,4 +182,15 @@ def test_promedio_materia_endpoint(setup_datos):
 #
 #  6. test_reporte_con_notas_mixtas:
 #     Registra notas aprobadas y reprobadas y verifica los conteos.
+
+#  7. test_promedio_materia_sin_notas:
+def test_promedio_materia_sin_notas(setup_datos):
+
+    response = client.get("/notas/promedio/materia/CS101")
+
+    assert response.status_code == 400
+
+    data = response.json()
+
+    assert data["detail"] == "La materia no tiene notas registradas"
 # ─────────────────────────────────────────────────────────────
