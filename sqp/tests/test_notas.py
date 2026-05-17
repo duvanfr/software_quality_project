@@ -159,7 +159,7 @@ def test_promedio_estudiante_endpoint(setup_datos):
     assert data["promedio"] == 4.0
 #
 #  4. test_promedio_materia_endpoint:
-#     def test_promedio_materia_endpoint(setup_datos):
+def test_promedio_materia_endpoint(setup_datos):
 
     client.post("/notas/", json={
         "codigo_estudiante": "E001",
