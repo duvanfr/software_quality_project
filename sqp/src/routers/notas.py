@@ -25,15 +25,21 @@ def registrar_nota(nota: NotaCreate):
     codigo_m = nota.codigo_materia.strip().upper()
 
     if codigo_e not in get_estudiantes():
-        raise HTTPException(status_code=404, detail="Estudiante no encontrado")
+        raise HTTPException(
+            status_code=404, detail="Estudiante no encontrado"
+        )
 
     if codigo_m not in get_materias():
-        raise HTTPException(status_code=404, detail="Materia no encontrada")
+        raise HTTPException(
+            status_code=404, detail="Materia no encontrada"
+        )
 
     # [DEUDA MEDIA] Magic numbers 0.0 y 5.0 como límites
     if not (NOTA_MINIMA <= nota.valor <= NOTA_MAXIMA):
-        raise HTTPException(status_code=400,
-                            detail="La nota debe estar entre 0.0 y 5.0")
+        raise HTTPException(
+                status_code=400,detail=
+                "La nota debe estar entre 0.0 y 5.0"
+        )
 
     nueva = {
         "id": next_nota_id(),
@@ -51,7 +57,9 @@ def registrar_nota(nota: NotaCreate):
 def notas_de_estudiante(codigo: str):
     codigo = codigo.upper()
     if codigo not in get_estudiantes():
-        raise HTTPException(status_code=404, detail="Estudiante no encontrado")
+        raise HTTPException(
+            status_code=404, detail="Estudiante no encontrado"
+        )
     return [
         n for n in get_notas()
         if n["codigo_estudiante"] == codigo
@@ -62,7 +70,9 @@ def notas_de_estudiante(codigo: str):
 def notas_de_materia(codigo: str):
     codigo = codigo.upper()
     if codigo not in get_materias():
-        raise HTTPException(status_code=404, detail="Materia no encontrada")
+        raise HTTPException(
+            status_code=404, detail="Materia no encontrada"
+        )
     return [
         n for n in get_notas()
         if n["codigo_materia"] == codigo
@@ -73,7 +83,9 @@ def notas_de_materia(codigo: str):
 def promedio_estudiante(codigo: str):
     codigo = codigo.upper()
     if codigo not in get_estudiantes():
-        raise HTTPException(status_code=404, detail="Estudiante no encontrado")
+        raise HTTPException(
+            status_code=404, detail="Estudiante no encontrado"
+        )
     # [DEUDA ALTA] Sin manejo de ZeroDivisionError si no hay notas
     try:
         promedio = calcular_promedio_estudiante(codigo)
@@ -88,7 +100,9 @@ def promedio_estudiante(codigo: str):
 def promedio_materia(codigo: str):
     codigo = codigo.upper()
     if codigo not in get_materias():
-        raise HTTPException(status_code=404, detail="Materia no encontrada")
+        raise HTTPException(
+            status_code=404, detail="Materia no encontrada"
+        )
     # [DEUDA ALTA] Sin manejo de ZeroDivisionError si no hay notas
     try:
         promedio = calcular_promedio_materia(codigo)
